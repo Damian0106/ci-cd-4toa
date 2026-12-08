@@ -1,0 +1,37 @@
+name: Python application landing page
+
+on:
+  push:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+
+    #levanta la mquina virtual
+    runs-on: ubuntu-latest
+    #descarga e instla python 
+    steps:
+    - uses: actions/checkout@v4
+    - name: Set up Python 3.10
+      uses: actions/setup-python@v3
+      with:
+        python-version: "3.14"
+    - name: Install dependencies
+      run: pip install -r requirements.txt
+
+    #Bloque de pruebas automatizadas con pytest
+    #--------------
+    - name: construir la imagen
+      run: docker build -t ghcr.io/damian0106/ci-cd-4toa:1.0.0 .
+
+    #login a GitHub
+    - name: Log in to GitHub Container Registry
+      run: echo "${{ secrets.TENDENCIAS }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+
+    #subir la imagen a GitHub Registry
+    - name: Push Docker image
+      run: docker push ghcr.io/damian0106/ci-cd-4toa:1.0.0
