@@ -3,7 +3,7 @@ version: '3.8'
 services:
   damian:
     image: ghcr.io/damian0106/ci-cd-4toa:1.0.0
-    network:
+    networks:
       - traefik-public
     deploy:
       replicas: 1
