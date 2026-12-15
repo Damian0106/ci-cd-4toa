@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  damian:
+    image: ghcr.io/damian0106/ci-cd-4toa:1.0.0
+    network:
+      - traefik-public
+    deploy:
+      replicas: 1
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.damian.entrypoints=http"
+        - "traefik.http.routers.damian.rule=Host(`damian.byronrm.com`)"
+        - "traefik.http.middlewares.damian-https-redirect.redirectscheme.scheme=https"
+        - "traefik.http.routers.damian.middlewares=damian-https-redirect"
+        - "traefik.http.routers.damian-secure.entrypoints=https"
+        - "traefik.http.routers.damian-secure.rule=Host(`damian.byronrm.com`)"
+        - "traefik.http.routers.damian-secure.tls=true"
+        - "traefik.http.routers.damian-secure.tls.certresolver=http"
+        - "traefik.http.routers.damian-secure.service=damian"
+        - "traefik.http.services.damian.loadbalancer.server.port=5000"
+        - "traefik.docker.network=traefik-public"
+networks:
+  traefik-public:
+    external: true
